@@ -25,6 +25,8 @@ Set `OPENAI_API_KEY` to enable model-assisted ordering of live review actions. T
 
 Deploy the Dockerfile to a Node container host and set the CoinGecko key as a server-side secret. Set `DEMO_WALLET` to the public mainnet address you want judges to review. The server restricts the hosted demo to that address and pre-fills the form. Configure a host-level request limit before publishing the live URL. Leave `DEMO_WALLET` blank for local use with any public address.
 
+For a real-data walkthrough, use the [publicly documented Marinade DAO treasury](https://blockworks.com/token-transparency/filing/marinade) at `B56RWQGf9RFw7t8gxPzrRvk5VRmB5DoF94aLoJ25YtvG`. This review covers holdings directly owned by that address.
+
 Open the deployed URL in a signed-out window. Run the public-wallet review and confirm that the Solana slots, the CoinGecko quote and its last-trade timestamp are visible. Download the brief to check that it retains the evidence and excluded balances.
 
 ## How CoinGecko API is used

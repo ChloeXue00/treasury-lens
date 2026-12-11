@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102824">
+  <title>Treasury Lens</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="bar">
+    <a href="./" class="brand"><span class="mark" aria-hidden="true"></span>Treasury Lens</a>
+    <span class="mode" id="mode">Synthetic sample</span>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <p class="overline">SOLANA TREASURY REVIEW</p>
+      <h1 id="title">Wallet exposure</h1>
+      <p>Review balances, price coverage, and the evidence behind each position.</p>
+      <form id="wallet-form">
+        <label for="wallet">Public wallet address</label>
+        <div class="form-row">
+          <input id="wallet" name="wallet" placeholder="Enter a Solana mainnet address" maxlength="44" autocomplete="off" spellcheck="false" required>
+          <button type="submit" id="run">Run live review</button>
+          <button type="button" id="sample" class="secondary">Load sample</button>
+        </div>
+        <p id="feedback" role="status">Live mode requires a configured CoinGecko key.</p>
+      </form>
+    </section>
+    <div id="report">
+      <div class="summary">
+        <div><span>Priced subtotal</span><strong id="subtotal"></strong><small>Fresh, verified-time quotes only</small></div>
+        <div><span>Price coverage</span><strong id="coverage"></strong><small id="covered-note"></small></div>
+        <div><span>Largest priced share</span><strong id="share"></strong><small>Share of priced assets</small></div>
+      </div>
+      <div class="grid">
+        <section class="panel holdings" aria-labelledby="holdings-title">
+          <div class="heading"><h2 id="holdings-title">Balances &amp; evidence</h2><p id="timestamp"></p></div>
+          <div class="table-layout">
+            <table>
+              <thead><tr><th scope="col">Asset</th><th scope="col">Balance</th><th scope="col">Included USD</th><th scope="col">Quote</th></tr></thead>
+              <tbody id="balances"></tbody>
+            </table>
+          </div>
+          <div id="evidence" class="evidence" tabindex="-1"></div>
+          <p id="provenance" class="provenance"></p>
+        </section>
+        <aside class="panel agent" aria-labelledby="agent-title">
+          <div class="heading"><h2 id="agent-title">Review queue</h2><p id="planner"></p></div>
+          <label for="focus">Review question</label>
+          <select id="focus"></select>
+          <ol id="checks" class="checks"></ol>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+<script type="module" src="./app.mjs"></script>
+</html>

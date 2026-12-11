@@ -6,6 +6,8 @@ Built in December 2026 for the [Long Tail AI Agents track](https://superteam.fun
 
 ## Run the demo
 
+[Open the hosted synthetic sample](https://chloexue00.github.io/treasury-lens/). Live wallet reviews run on the Node.js server described below.
+
 With Node.js 22 or later, run:
 
 ```sh

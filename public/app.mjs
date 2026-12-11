@@ -54,6 +54,7 @@ function showEvidence(assetId, focus = false) {
   if (review.mode === 'live') {
     references.append(link('Inspect wallet on Solana Explorer', 'https://explorer.solana.com/address/' + review.wallet));
     if (row.priceSource) references.append(link('CoinGecko quote endpoint (API key required)', row.priceSource.url));
+    if (row.priceSource?.marketUrl) references.append(link('CoinGecko volume endpoint (API key required)', row.priceSource.marketUrl));
     for (const source of review.balanceSources) {
       references.append(element('span', source.method + (source.program ? ' · ' + source.program.slice(0, 8) + '…' : '') + ' · slot ' + source.slot));
     }

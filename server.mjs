@@ -66,12 +66,13 @@ async function quotes(positions) {
   const batchSize = 100;
   const base = 'https://pro-api.coingecko.com/api/v3';
   const maxMints = 300;
+  const headers = { 'x-cg-pro-api-key': env.COINGECKO_API_KEY };
   if (mints.length > maxMints) quoteFailures.push('Quote limit reached. Remaining assets are shown without prices.');
   for (let offset = 0; offset < Math.min(maxMints, mints.length); offset += batchSize) {
     const batch = mints.slice(offset, offset + batchSize);
     const url = base + '/onchain/simple/networks/solana/token_price/' + batch.join(',') + '?include_24hr_vol=true';
     try {
-      const response = await requestJson(url, { headers: { 'x-cg-pro-api-key': env.COINGECKO_API_KEY } }, 'CoinGecko');
+      const response = await requestJson(url, { headers }, 'CoinGecko');
       const attributes = response.data?.attributes;
       if (!attributes?.token_prices) throw new Error('CoinGecko returned an unexpected quote response');
       for (const mint of batch) {
@@ -90,6 +91,24 @@ async function quotes(positions) {
       break;
     }
   }
+  const needsTrade = mints.filter(mint => prices[mint] && !Number.isFinite(prices[mint].traded));
+  await Promise.all(needsTrade.slice(0, 8).map(async mint => {
+    const url = base + '/onchain/networks/solana/tokens/' + mint + '/trades';
+    try {
+      const response = await requestJson(url, { headers }, 'CoinGecko trades');
+      const candidates = (response.data || []).map(({ attributes: trade }) => ({
+        price: Number(trade.from_token_address === mint ? trade.price_from_in_usd
+          : trade.to_token_address === mint ? trade.price_to_in_usd : NaN),
+        traded: Date.parse(trade.block_timestamp) / 1000,
+      })).filter(trade => trade.price > 0 && Number.isFinite(trade.price) && Number.isFinite(trade.traded));
+      candidates.sort((a, b) => b.traded - a.traded);
+      if (!candidates.length) return;
+      Object.assign(prices[mint], candidates[0]);
+      priceSources[mint] = { ...priceSources[mint], marketUrl: priceSources[mint].url, url, received: new Date().toISOString() };
+    } catch (error) {
+      quoteFailures.push(error.message + ' (' + mint + ')');
+    }
+  }));
   return { prices, priceSources, quoteFailures };
 }
 

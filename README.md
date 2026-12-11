@@ -31,7 +31,7 @@ Open the deployed URL in a signed-out window. Run the public-wallet review and c
 
 ## How CoinGecko API is used
 
-The [on-chain token price endpoint](https://docs.coingecko.com/reference/onchain-simple-price) provides Solana mint-level USD quotes, last-trade timestamps and requested 24-hour trading volume. CoinGecko data determines valuation coverage, USD exposure, concentration among included assets, and whether a low-activity review is suggested. Missing quotes, timestamps that cannot be verified and quotes older than 24 hours remain outside the subtotal. A 24-hour volume below $10,000 is an illustrative review threshold. Volume is a trading activity signal.
+The [on-chain token price endpoint](https://docs.coingecko.com/reference/onchain-simple-price) provides Solana mint-level USD quotes, last-trade timestamps and requested 24-hour trading volume. When a batch quote has no trade timestamp, the app checks up to eight quoted mints through the [trades endpoint](https://docs.coingecko.com/reference/token-trades-contract-address) and uses a matching trade’s USD price and timestamp together. CoinGecko data determines valuation coverage, USD exposure, concentration among included assets, and whether a low-activity review is suggested. Missing quotes, timestamps that cannot be verified and quotes older than 24 hours remain outside the subtotal. A 24-hour volume below $10,000 is an illustrative review threshold. Volume is a trading activity signal.
 
 Each live quote shows the mint, reported last-trade timestamp, application receipt time and quote endpoint. The UI links to [CoinGecko API](https://www.coingecko.com/en/api) and [GeckoTerminal](https://www.geckoterminal.com) beside market-derived figures.
 

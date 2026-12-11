@@ -107,3 +107,52 @@ export function localOrder(cards, focus) {
   const priority = focus === 'concentration' ? 'concentration' : 'coverage';
   return [...cards].sort((a, b) => Number(b.type === priority) - Number(a.type === priority));
 }
+
+export function reviewBrief(review, cards, planner) {
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const share = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });
+  const sample = review.mode === 'sample';
+  const subtotal = review.included ? money.format(review.subtotal) : 'Unavailable';
+  const lines = [
+    '# Treasury Lens review',
+    '',
+    sample ? '**Synthetic sample.** Balances and quotes are for demonstration.' : 'Solana mainnet wallet: `' + review.wallet + '`',
+    'Snapshot (UTC): ' + review.asOf,
+    'Review ordering: ' + planner,
+    '',
+    '- Priced subtotal: ' + subtotal,
+    '- Included balances: ' + review.included + ' / ' + review.rows.length,
+    '- Largest priced share: ' + (review.topShare == null ? 'Unavailable' : share.format(review.topShare)),
+    '',
+    '## Review actions',
+    '',
+    ...cards.map(card => {
+      const assets = card.refs.map(id => review.rows.find(row => row.id === id).mint);
+      return '- **' + card.title + '**. ' + card.detail + (assets.length ? ' Mints: ' + assets.join(', ') + '.' : '');
+    }),
+    '',
+    '## Balances and quote evidence',
+    '',
+    '| Asset | Mint | Balance | Status | Included USD | Last trade (UTC) |',
+    '| --- | --- | ---: | --- | ---: | --- |',
+    ...review.rows.map(row => {
+      const trade = row.quote?.traded;
+      const tradeTime = Number.isFinite(trade) && trade > 0 && trade <= 8.64e12 ? new Date(trade * 1000).toISOString() : 'Unavailable';
+      return '| ' + [row.name, row.mint, row.quantityText, row.status, row.value == null ? '—' : money.format(row.value), tradeTime].join(' | ') + ' |';
+    }),
+  ];
+  if (!sample) {
+    lines.push('', '## Sources', '', '- [Wallet on Solana Explorer](https://explorer.solana.com/address/' + review.wallet + ')');
+    for (const source of review.balanceSources) {
+      lines.push('- Solana RPC `' + source.method + '` at slot ' + source.slot + (source.program ? ' (`' + source.program + '`)' : ''));
+    }
+    for (const row of review.rows) {
+      lines.push('- ' + row.name + ' (`' + row.mint + '`) · ' + row.evidence);
+      if (row.priceSource) {
+        lines.push('  - [CoinGecko quote endpoint](' + row.priceSource.url + ') · received ' + row.priceSource.received);
+      }
+    }
+    lines.push('', 'On-chain quotes powered by [CoinGecko API](https://www.coingecko.com/en/api) and [GeckoTerminal](https://www.geckoterminal.com).');
+  }
+  return lines.join('\n') + '\n';
+}

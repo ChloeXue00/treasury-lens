@@ -15,11 +15,17 @@ npm test
 npm start
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173). The built-in synthetic sample requires zero credentials. Open the KELP and REEF evidence, then switch the review question to see the queue reorder. The sample includes a stale trade and a mint with no quote.
+Open [localhost:4173](http://127.0.0.1:4173). The built-in synthetic sample requires zero credentials. Open the KELP and REEF evidence, switch the review question to reorder the queue, then download the Markdown brief for review. The sample includes a stale trade and a mint with no quote.
 
 For a live Solana mainnet review, copy `.env.example` to `.env`, fill in `COINGECKO_API_KEY` with a Pro API key such as the event’s Analyst key, and restart the server. Enter a public address that owns token accounts. A Squads treasury should use the vault address that holds the assets. Set `SOLANA_RPC_URL` if you use your own mainnet RPC service.
 
 Set `OPENAI_API_KEY` to enable model-assisted ordering of live review actions. The model receives the selected review question and allowed action identifiers, categories and titles. It returns an ordering of those actions. The application validates that every action appears exactly once, fills in the evidence, and uses a labeled rules-based ordering when AI is unavailable. Calculations and inclusion decisions are deterministic.
+
+## Host the live demo
+
+Deploy the Dockerfile to a Node container host and set the CoinGecko key as a server-side secret. Set `DEMO_WALLET` to the public mainnet address you want judges to review. The server restricts the hosted demo to that address and pre-fills the form. Configure a host-level request limit before publishing the live URL. Leave `DEMO_WALLET` blank for local use with any public address.
+
+Open the deployed URL in a signed-out window. Run the public-wallet review and confirm that the Solana slots, the CoinGecko quote and its last-trade timestamp are visible. Download the brief to check that it retains the evidence and excluded balances.
 
 ## How CoinGecko API is used
 

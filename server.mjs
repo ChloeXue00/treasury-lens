@@ -9,6 +9,10 @@ const TOKEN_PROGRAMS = [
   'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
 ];
 const PUBLIC_WALLET = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const demoWallet = env.DEMO_WALLET?.trim() || '';
+if (demoWallet && !PUBLIC_WALLET.test(demoWallet)) {
+  throw new Error('DEMO_WALLET must be a public Solana address.');
+}
 const STATIC = new Map([
   ['/', ['index.html', 'text/html']],
   ['/app.mjs', ['app.mjs', 'text/javascript']],
@@ -165,10 +169,11 @@ createServer(async (request, response) => {
     if (file) {
       return send(response, 200, await readFile(new URL('./public/' + file[0], import.meta.url)), file[1]);
     }
-    if (url.pathname === '/api/status') return send(response, 200, { live: Boolean(env.COINGECKO_API_KEY) });
+    if (url.pathname === '/api/status') return send(response, 200, { live: Boolean(env.COINGECKO_API_KEY), demoWallet });
     const wallet = url.searchParams.get('wallet') || '';
     if (url.pathname !== '/api/review') return send(response, 404, { error: 'Page not found' });
     if (!PUBLIC_WALLET.test(wallet)) return send(response, 400, { error: 'Enter a valid public Solana address.' });
+    if (demoWallet && wallet !== demoWallet) return send(response, 403, { error: 'This demo reviews one configured public wallet.' });
     const focus = url.searchParams.get('focus') || 'briefing';
     if (!Object.hasOwn(tasks, focus)) return send(response, 400, { error: 'Choose a review question.' });
     if (!env.COINGECKO_API_KEY) return send(response, 503, { error: 'Live mode needs a server-side CoinGecko key.' });

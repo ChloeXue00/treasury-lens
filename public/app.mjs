@@ -1,4 +1,4 @@
-import { buildReview, fixture, localOrder, tasks } from './review.mjs';
+import { buildReview, fixture, localOrder, reviewBrief, tasks } from './review.mjs';
 
 const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -8,6 +8,7 @@ let review = buildReview(fixture());
 let liveEnabled = false;
 let requestId = 0;
 let selected = 'native';
+let brief = '';
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -114,6 +115,7 @@ function render(order, planner) {
   showEvidence(review.rows.some(row => row.id === selected) ? selected : review.rows[0]?.id);
   const cards = order ? order.map(id => review.issueCards.find(card => card.id === id)) : localOrder(review.issueCards, $('focus').value);
   showQueue(cards, planner);
+  brief = reviewBrief(review, cards, planner);
 }
 
 function resetSample() {
@@ -155,6 +157,15 @@ $('wallet-form').addEventListener('submit', event => {
   event.preventDefault();
   if (liveEnabled) runLive($('wallet').value.trim(), $('focus').value);
 });
+$('download').addEventListener('click', () => {
+  const file = new Blob([brief], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(file);
+  const anchor = element('a');
+  anchor.href = url;
+  anchor.download = 'treasury-review-' + review.mode + '.md';
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 $('sample').addEventListener('click', resetSample);
 $('focus').addEventListener('change', () => {
   if (review.mode === 'live') runLive(review.wallet, $('focus').value);
@@ -164,5 +175,11 @@ resetSample();
 fetch('./api/status').then(response => response.ok ? response.json() : {}).then(status => {
   liveEnabled = Boolean(status.live);
   $('run').disabled = !liveEnabled;
-  if (liveEnabled) $('feedback').textContent = 'Enter a public address to review live balances.';
+  if (status.demoWallet) {
+    $('wallet').value = status.demoWallet;
+    $('wallet').readOnly = true;
+  }
+  if (liveEnabled) $('feedback').textContent = status.demoWallet
+    ? 'Review the configured public demo wallet.'
+    : 'Enter a public address to review live balances.';
 }).catch(() => {});

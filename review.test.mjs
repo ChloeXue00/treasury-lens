@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildReview, fixture, localOrder, tokenPositions, USDC } from './public/review.mjs';
+import { buildReview, fixture, localOrder, reviewBrief, tokenPositions, USDC } from './public/review.mjs';
 
 test('excludes stale and unpriced holdings from the subtotal and denominator', () => {
   const report = buildReview(fixture());
@@ -42,4 +42,28 @@ test('updates the order with the reviewer question and supports an empty wallet'
   const empty = buildReview({ ...fixture(), positions: [] });
   assert.equal(empty.topShare, null);
   assert.deepEqual(empty.issueCards, []);
+});
+
+test('exports excluded positions and clearly labels the synthetic brief', () => {
+  const report = buildReview(fixture());
+  const cards = localOrder(report.issueCards, 'concentration');
+  const markdown = reviewBrief(report, cards, 'Sample · rule-based review');
+  assert.match(markdown, /Synthetic sample/);
+  assert.match(markdown, /KELP.*Stale \| —/);
+  assert.match(markdown, /REEF.*Unpriced \| —/);
+  assert.match(markdown, /Review the largest priced balance/);
+  assert.doesNotMatch(markdown, /CoinGecko quote endpoint/);
+});
+
+test('exports live quote attribution and Solana provenance', () => {
+  const input = fixture();
+  input.mode = 'live';
+  input.wallet = USDC;
+  input.balanceSources = [{ method: 'getBalance', slot: 123 }];
+  input.priceSources[USDC] = { url: 'https://example.test/quotes', received: input.asOf };
+  const report = buildReview(input);
+  const markdown = reviewBrief(report, report.issueCards, 'AI-prioritized review');
+  assert.match(markdown, /getBalance.*slot 123/);
+  assert.match(markdown, /CoinGecko quote endpoint.*received/);
+  assert.match(markdown, /GeckoTerminal/);
 });

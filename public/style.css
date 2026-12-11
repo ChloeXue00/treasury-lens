@@ -76,3 +76,5 @@ dd { margin: 2px 0 0; font-size: 11px; }
   .summary strong { font-size: clamp(20px, 5vw, 31px); }
   .summary small { font-size: 10px; }
 }
+
+.export { border-top: 1px solid var(--line); padding: 12px 16px; }
